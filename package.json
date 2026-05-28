@@ -1,0 +1,16 @@
+{
+  "name": "harness-engineering",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Team-owned L5 engineering governance layer for AI-assisted development.",
+  "scripts": {
+    "lint:service-matrix": "node scripts/validate-service-matrix.js",
+    "lint:knowledge": "bash scripts/lint-knowledge.sh",
+    "lint": "npm run lint:service-matrix && npm run lint:knowledge",
+    "install:runtimes": "bash scripts/install.sh",
+    "gate:4.3": "bash scripts/check-three-repo-sync.sh"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}

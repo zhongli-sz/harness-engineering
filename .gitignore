@@ -1,0 +1,20 @@
+# 多运行时渲染镜像（由 scripts/install.sh 生成，不入仓）
+.claude/
+.gemini/
+.codex/
+.continue/
+.cursor/
+
+# 本地配置覆盖（个人开发机用）
+.harness/local.yaml
+
+# 临时文件
+*.log
+.DS_Store
+node_modules/
+.idea/
+.vscode/
+
+# CI 产物
+.cache/
+coverage/

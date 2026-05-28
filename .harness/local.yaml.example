@@ -1,0 +1,12 @@
+# 本地配置覆盖（gitignored）
+# 复制为 local.yaml 后生效
+#
+# 用途：在不修改仓内默认值的前提下，让个人开发机走个性化配置
+
+# 个人开发机当前激活的团队。优先级在 $HARNESS_TEAM 之下，default_team 之上
+active_team: demo-team
+
+# 本地业务仓/IDL 仓的绝对路径（覆盖 workspace 解析）
+# 一般不需要设；只有当业务仓不在 ../<repo-name> 时才设
+# business_repo_abs: /Users/me/projects/demo-business-repo
+# idl_repo_abs:      /Users/me/projects/demo-idl-repo

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harness-engineering/schemas/state.schema.json",
+  "title": "Requirement State",
+  "description": "需求生命周期状态文件 requirements/{project}/{req-id}/state.json 的契约",
+  "type": "object",
+  "required": [
+    "requirement_id",
+    "project",
+    "current_stage",
+    "passed_gates",
+    "pending_debts",
+    "last_updated"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requirement_id": {
+      "type": "string",
+      "description": "需求 ID，通常 = TAPD 单号或人类可读 slug"
+    },
+    "tapd_id": {
+      "type": "string",
+      "description": "TAPD 单号（若与 requirement_id 不一致）"
+    },
+    "project": {
+      "type": "string",
+      "description": "归属项目，必须在 .service-matrix/dependencies.yaml 的 teams 上下文中可解析"
+    },
+    "owner": {
+      "type": "string",
+      "description": "需求负责人（人类用户名）"
+    },
+    "devops_name": {
+      "type": "string",
+      "description": "DevOps 用户名，用于三仓分支前缀"
+    },
+    "current_stage": {
+      "type": "string",
+      "pattern": "^[1-5](\\.[0-9])?$",
+      "description": "main-process-numbering.md §2 的阶段编号，如 1.1 / 2.1 / 2.2 / 3.1 / 3.2 / 3.3 / 4.1 / 4.2 / 4.3 / 4.4 / 5.1 / 5.2 / 5.3"
+    },
+    "passed_gates": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["2.2", "3.3", "4.2", "4.3"] },
+      "description": "已通过的强制门禁列表"
+    },
+    "pending_debts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "desc"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^DEBT-\\d{3,}$" },
+          "desc": { "type": "string" },
+          "due_at": { "type": "string", "format": "date-time" },
+          "source": { "type": "string", "description": "哪次绕过/fast_track 产生" },
+          "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] }
+        }
+      }
+    },
+    "branch": {
+      "type": ["string", "null"],
+      "pattern": "^feature/[^/]+/[A-Z0-9_-]+$",
+      "description": "三仓共用分支名"
+    },
+    "prototype": {
+      "type": "boolean",
+      "default": false,
+      "description": "是否原型模式（豁免部分非阻塞门禁项）"
+    },
+    "fast_track": {
+      "type": "boolean",
+      "default": false,
+      "description": "是否走紧急通道（不豁免门禁，但允许先放后补）"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_updated": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

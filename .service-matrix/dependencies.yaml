@@ -1,0 +1,129 @@
+# .service-matrix/dependencies.yaml
+# 服务拓扑单一真相源（Single Source of Truth）
+#
+# 解析规则：
+#   1. {business-repo}     = workspace + "/" + (team.business_repo OR root.business_repo)
+#   2. {idl-repo}          = workspace + "/" + (team.idl_repo      OR root.idl_repo)
+#   3. {business-repo-name}/{idl-repo-name} = 上述目录名
+#   4. services.*.repo_path 中的占位符会按上面规则展开为绝对路径
+#
+# Active Team 解析顺序（前者优先）：
+#   - $HARNESS_TEAM 环境变量
+#   - .harness/local.yaml 中的 active_team
+#   - 本文件 default_team
+#
+# 校验：scripts/validate-service-matrix.js 在 CI 跑过；本地也可手动执行
+
+# -----------------------------------------------------------------------------
+# 顶层默认值（兜底）
+# -----------------------------------------------------------------------------
+workspace: ".."                       # 相对于本仓的工作区根（业务仓和 IDL 仓位于此处）
+business_repo: "demo-business-repo"   # 默认业务仓目录名
+idl_repo: "demo-idl-repo"             # 默认 IDL 仓目录名
+default_team: "demo-team"
+
+# -----------------------------------------------------------------------------
+# 团队（多团队共用同一 Harness 仓）
+# -----------------------------------------------------------------------------
+teams:
+  demo-team:
+    business_repo: "demo-business-repo"
+    idl_repo: "demo-idl-repo"
+    description: "演示用业务团队（默认）"
+
+  # 第二个团队示例：共用同一个 Harness 仓但业务仓与 IDL 仓不同
+  partner-team:
+    business_repo: "partner-business-repo"
+    idl_repo: "partner-idl-repo"
+    description: "演示多团队共用 Harness 仓的场景"
+
+# -----------------------------------------------------------------------------
+# 业务模块（聚合服务到业务域）
+# -----------------------------------------------------------------------------
+modules:
+  vip:
+    team: demo-team
+    name: "会员核心域"
+    description: "会员核心业务，包括开通/续费/权益等"
+  assetcard:
+    team: demo-team
+    name: "资产卡域"
+    description: "资产卡相关业务"
+  campaign:
+    team: demo-team
+    name: "营销活动域"
+    description: "营销活动/折扣券等"
+
+  # partner-team 拥有的模块（展示跨团队解析）
+  analytics:
+    team: partner-team
+    name: "数据分析域"
+    description: "partner-team 的数据分析模块"
+
+# -----------------------------------------------------------------------------
+# 服务（最细粒度）
+# -----------------------------------------------------------------------------
+services:
+  vipapi:
+    module: vip
+    repo_path: "{business-repo}/vipapi"
+    idl_required: true
+    description: "会员对外 API"
+    depends_on:
+      - usercenter
+      - paycore
+
+  vipworker:
+    module: vip
+    repo_path: "{business-repo}/vipworker"
+    idl_required: false
+    description: "会员异步任务处理"
+    depends_on:
+      - vipapi
+
+  usercenter:
+    module: vip
+    repo_path: "{business-repo}/common/usercenter"
+    idl_required: true
+    description: "用户中心"
+    depends_on: []
+
+  paycore:
+    module: vip
+    repo_path: "{business-repo}/common/paycore"
+    idl_required: true
+    description: "支付核心"
+    depends_on: []
+
+  assetcardmallcgi:
+    module: assetcard
+    repo_path: "{business-repo}/assetcard/mall/assetcardmallcgi"
+    idl_required: true
+    description: "资产卡商城 CGI"
+    depends_on:
+      - usercenter
+
+  couponcenter:
+    module: campaign
+    repo_path: "{business-repo}/campaign/couponcenter"
+    idl_required: true
+    description: "折扣券中心"
+    depends_on:
+      - vipapi
+      - usercenter
+
+  # partner-team 的服务（注意 {business-repo} 会被解析为 partner 的业务仓）
+  analyticsapi:
+    module: analytics
+    repo_path: "{business-repo}/analytics/api"
+    idl_required: false
+    description: "数据分析对外 API"
+    depends_on: []
+
+# -----------------------------------------------------------------------------
+# 全局策略（可选）
+# -----------------------------------------------------------------------------
+policies:
+  branch_naming: "feature/{devops-name}/{tapd-id}"
+  required_three_repo_sync: true   # 是否强制三仓分支一致（阶段 4.3）
+  idl_freeze_check: true            # 是否启用 IDL 字段冻结校验

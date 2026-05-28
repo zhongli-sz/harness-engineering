@@ -1,0 +1,15 @@
+{
+  "requirement_id": "T12345",
+  "tapd_id": "T12345",
+  "project": "demo-project",
+  "owner": "koka",
+  "devops_name": "koka",
+  "current_stage": "4.4",
+  "passed_gates": ["2.2", "3.3", "4.2", "4.3"],
+  "pending_debts": [],
+  "branch": "feature/koka/T12345",
+  "prototype": false,
+  "fast_track": false,
+  "created_at": "2026-05-28T08:00:00Z",
+  "last_updated": "2026-05-28T11:00:00Z"
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "requirement_id": "T12345",
+  "features": [
+    {
+      "id": "FT-001",
+      "title": "IDL 新增 tag_rule_json / estimated_users 字段",
+      "traces_to": ["DEC-001"],
+      "acceptance": [
+        "coupon.jce 新增字段且向后兼容",
+        "user_ids 字段未删除"
+      ],
+      "service": "couponcenter",
+      "estimated_loc": 30,
+      "idl_change": true,
+      "status": "pending"
+    },
+    {
+      "id": "FT-002",
+      "title": "新增 /coupon/grantByTag API 与任务表",
+      "traces_to": ["DEC-001", "DEC-005", "REQ-002", "REQ-004"],
+      "acceptance": [
+        "接口返回 200 与 task_id",
+        "超过 10000 用户返回 4010003",
+        "幂等：相同 task_id 不重复发券"
+      ],
+      "service": "couponcenter",
+      "estimated_loc": 250,
+      "idl_change": false,
+      "status": "pending"
+    },
+    {
+      "id": "FT-003",
+      "title": "couponworker 异步发券（调 vipapi /tag/v2 + 分批 + 规则解析）",
+      "traces_to": ["DEC-002", "DEC-004", "DEC-006", "REQ-001", "REQ-003"],
+      "acceptance": [
+        "标签批量 ≤ 1000",
+        "任务级 ≤ 10000",
+        "vipapi 调用有超时与重试"
+      ],
+      "service": "couponcenter",
+      "estimated_loc": 300,
+      "idl_change": false,
+      "status": "pending"
+    },
+    {
+      "id": "FT-004",
+      "title": "dead-letter 子表 + 失败用户写入",
+      "traces_to": ["DEC-003", "REQ-005"],
+      "acceptance": [
+        "失败用户能查询",
+        "task_id 关联完整"
+      ],
+      "service": "couponcenter",
+      "estimated_loc": 100,
+      "idl_change": false,
+      "status": "pending"
+    }
+  ]
+}
