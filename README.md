@@ -1,5 +1,7 @@
 # Harness Engineering
 
+[![CI](https://github.com/zhongli-sz/harness-engineering/actions/workflows/harness-lint.yml/badge.svg)](https://github.com/zhongli-sz/harness-engineering/actions/workflows/harness-lint.yml)
+
 > 团队拥有的 L5 工程治理层 —— 让 AI 协作从「聊天式」升级为「工程化」。
 >
 > 基于知乎文章《QQ音乐Harness Engineering实践》落地的开源参考实现。
